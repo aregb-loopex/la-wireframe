@@ -85,28 +85,42 @@ body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
 #selbtn{position:absolute;z-index:60;display:none;font:13px/1 inherit;font-family:inherit;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .review label,.review>div[style],.saved,#cbar,#selbtn,aside a i,#conn{display:none!important}
 .how{border:1px solid var(--blue);border-radius:8px;padding:12px 14px;background:var(--soft)}
+.shell{grid-template-columns:minmax(0,1fr)!important;max-width:1000px}
+.sh .mv{margin-left:auto;display:flex;gap:6px}
+.mv button{min-height:30px;font-size:12px;padding:0 10px}
+button:disabled{opacity:.4;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#plan{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pl{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--soft);cursor:grab}
+.pl.drag{opacity:.5}.pl.over{outline:2px solid var(--blue)}
+.plh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.plh .mv{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px}
+.grip{color:var(--muted);letter-spacing:-2px}
+.pl .why{margin:6px 0 8px}
+.assets{border:1px dashed var(--dash);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.assets h3{font-size:13px;margin:0 0 6px}.assets ul{margin:0;padding-left:18px;font-size:13px}
 </style>
 <script async src="https://hypothes.is/embed.js"></script>
 </head>
 <body>
 <div class="shell">
-<aside aria-label="Page outline">
-  <h3>Page outline</h3>
-  <ol id="toc"></ol>
-</aside>
 <main>
   <div class="intro">
     <h1>Los Angeles SEO page: wireframe</h1>
-    <p>Placeholders only, no design. Sections are in the order a visitor reads them: who you are and proof first, then the LA market, how you win it, results, local presence, team and office, and the audit request last.</p>
+    <p>Placeholders only, no design. Sections are in the order a visitor reads them: who you are and proof first, then the LA market, how you win it, results, local presence, team and office, and the audit request last. To change the order, use the arrows next to each section title, or drag the cards in <a href="#page-sections">Page sections</a> at the end.</p>
     <div class="how"><p><b>How to comment:</b> select any text on this page and choose <b>Annotate</b> in the small menu that pops up. Comments open in the panel on the right (use the arrow at the right edge to open it). You need a free account to comment, and everyone who opens this link sees every comment.</p></div>
     <div class="legend"><span>▭ dashed box = asset placeholder</span><span>“Needs data” = research or input still to collect</span></div>
-    <p class="conn" id="conn">Shared notes are loading. Until they connect, changes stay on this screen only.</p>
+    
   </div>
   <div id="secs"></div>
+  <section class="sec plan" id="page-sections">
+   <div class="sh"><h2>Page sections</h2></div>
+   <p class="why">The full section list with the assets each one needs. Drag a card, or use the arrows, to change the order. The page above follows it.</p>
+   <div class="tools"><button type="button" id="share">Copy link with this order</button><button type="button" id="reset">Reset to original order</button></div>
+   <ol id="plan"></ol>
+  </section>
 </main>
 </div>
-<div id="cbar" data-uncommentable><span>Click anything to comment</span><button id="cmode" aria-pressed="false">Off</button></div>
-<button id="selbtn" data-uncommentable>💬 Comment</button>
 
 <script>
 {
@@ -181,61 +195,34 @@ const S=[
 
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ST=[['todo','Not started'],['missing','Waiting on assets'],['review','Ready for review'],['approved','Approved']];
-document.getElementById('secs').innerHTML=S.map((s,i)=>`<section class="sec" id="${s.id}" data-id="${s.id}">
- <div class="sh"><span class="num">${String(i+1).padStart(2,'0')}</span><h2>${s.t}</h2></div>
+const secsEl=document.getElementById('secs');
+secsEl.innerHTML=S.map(s=>`<section class="sec" id="${s.id}" data-id="${s.id}">
+ <div class="sh"><span class="num"></span><h2>${s.t}</h2><span class="mv" data-hypothesis-trigger><button type="button" data-up="${s.id}" aria-label="Move ${s.t} up">↑ Move up</button><button type="button" data-down="${s.id}" aria-label="Move ${s.t} down">↓ Move down</button></span></div>
  <p class="why">${s.why}</p>
- <div class="cols"><div class="canvas">${s.html()}</div>
- <div class="review">
-  <h3>Assets needed</h3><ul>${s.need.map(n=>`<li>${n}</li>`).join('')}</ul>
-  <label for="st-${s.id}">Status<select id="st-${s.id}" data-k="status">${ST.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>
-  <label for="ow-${s.id}">Owner<input id="ow-${s.id}" data-k="owner" placeholder="Who is collecting this"></label>
-  <label for="nt-${s.id}">Notes<textarea id="nt-${s.id}" data-k="notes" placeholder="What’s missing, links to assets, decisions"></textarea></label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-save="${s.id}">Save</button><button type="button" data-comment="${s.id}">Comment on this section</button></div>
-  <div class="saved" id="sv-${s.id}" role="status"></div>
- </div></div></section>`).join('');
-const toc=document.getElementById('toc');
-const drawToc=()=>{toc.innerHTML=S.map((s,i)=>{const v=document.getElementById('st-'+s.id).value;const lab=ST.find(o=>o[0]===v)[1];return `<li><a href="#${s.id}"><span>${i+1}. ${s.t}</span><i class="s-${v}">${lab}</i></a></li>`}).join('')};
-drawToc();
-document.addEventListener('change',e=>{if(e.target.dataset.k==='status')drawToc()});
-
-let db=null,comments=null;
-const fields=id=>({status:document.getElementById('st-'+id).value,owner:document.getElementById('ow-'+id).value,notes:document.getElementById('nt-'+id).value});
-const apply=(id,d)=>{for(const k of ['status','owner','notes']){const el=document.getElementById((k==='status'?'st-':k==='owner'?'ow-':'nt-')+id);if(el&&document.activeElement!==el&&d[k]!==undefined)el.value=d[k]}};
-const save=async id=>{const sv=document.getElementById('sv-'+id);if(!db){sv.textContent='Not connected: shared saving is unavailable here.';return}
- sv.textContent='Saving…';try{await db.doc('sections/'+id).set({...fields(id),updated:new Date().toISOString()});const t=new Date();sv.textContent='Saved at '+t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(err){sv.textContent='Could not save: you may need edit access to this page.'}};
-document.addEventListener('click',async e=>{const s=e.target.dataset.save;if(s)save(s);const c=e.target.dataset.comment;if(c){if(comments&&comments.openComposer){try{await comments.openComposer({element:document.getElementById(c)})}catch(err){alertMsg(c)}}else alertMsg(c)}});
-
-const cm=document.getElementById('cmode'),selbtn=document.getElementById('selbtn');
-const needComments=()=>{if(!comments){alert0();return false}return true};
-const alert0=()=>{document.getElementById('conn').textContent='Commenting isn’t available in this view. Open the page on claude.ai to comment.'};
-const setMode=on=>{if(!on&&hov){hov.classList.remove('chov');hov=null}document.body.classList.toggle('cmode',on);cm.setAttribute('aria-pressed',on);cm.textContent=on?'On':'Off'};
-let hov=null;document.addEventListener('mouseover',e=>{if(hov)hov.classList.remove('chov');hov=null;if(!document.body.classList.contains('cmode'))return;const el=e.target.closest('main *');if(el){hov=el;el.classList.add('chov')}});
-cm.addEventListener('click',()=>setMode(!document.body.classList.contains('cmode')));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setMode(false)});
-document.addEventListener('click',async e=>{if(!document.body.classList.contains('cmode'))return;const el=e.target.closest('main *');if(!el)return;e.preventDefault();e.stopImmediatePropagation();if(!needComments())return;try{await comments.openComposer({element:el})}catch(err){}},true);
-let lastRange=null;
-const placeSel=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){selbtn.style.display='none';return}
- const r=sel.getRangeAt(0);if(!r.toString().trim()||!document.querySelector('main').contains(r.commonAncestorContainer)){selbtn.style.display='none';return}
- lastRange=r.cloneRange();const b=r.getBoundingClientRect();selbtn.style.display='block';
- selbtn.style.top=(scrollY+b.bottom+8)+'px';selbtn.style.left=Math.max(8,Math.min(scrollX+b.left,scrollX+innerWidth-130))+'px'};
-document.addEventListener('mouseup',()=>setTimeout(placeSel,0));
-document.addEventListener('keyup',e=>{if(e.shiftKey)placeSel()});
-document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s||s.isCollapsed)selbtn.style.display='none'});
-selbtn.addEventListener('mousedown',e=>e.preventDefault());
-selbtn.addEventListener('click',async()=>{selbtn.style.display='none';if(!lastRange||!needComments())return;try{await comments.openComposer({range:lastRange})}catch(err){}});
-const alertMsg=id=>{document.getElementById('sv-'+id).textContent='Use the Comment button at the top of the page, then click this section.'};
-
-(async()=>{
- const conn=document.getElementById('conn');
- try{comments=await window.claude?.use?.('comments')}catch(e){}
- try{db=await window.claude?.use?.('db')}catch(e){db=null}
- if(!db){conn.textContent='Shared notes aren’t available in this view. Open the page on claude.ai to save notes.';return}
- conn.textContent='Connected: notes you save are shared with everyone who can open this page.';
- const timer=setTimeout(()=>{conn.textContent='Shared notes are slow to load. You can keep working; saved notes will appear when they arrive.'},10000);
- db.collection('sections').onSnapshot(snap=>{clearTimeout(timer);for(const d of snap.docs){if(S.some(s=>s.id===d.id))apply(d.id,d.data())}drawToc();
-   for(const d of snap.docs){const u=d.data().updated;const sv=document.getElementById('sv-'+d.id);if(u&&sv&&!sv.textContent)sv.textContent='Last saved '+new Date(u).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}},
-  err=>{clearTimeout(timer);conn.textContent='Could not load shared notes.'});
-})();
+ <div class="canvas">${s.html()}</div></section>`).join('');
+const DEF=S.map(s=>s.id);
+const valid=a=>Array.isArray(a)&&a.length===DEF.length&&DEF.every(id=>a.includes(id));
+const fromHash=()=>{const m=location.hash.match(/order=([\w,]+)/);return m?m[1].split(','):null};
+let order=fromHash();if(!valid(order)){try{order=JSON.parse(localStorage.getItem('la-wf-order'))}catch(e){order=null}}if(!valid(order))order=DEF.slice();
+const byId=Object.fromEntries(S.map(s=>[s.id,s]));
+const plan=document.getElementById('plan');
+const render=()=>{order.forEach((id,i)=>{const el=document.getElementById(id);secsEl.appendChild(el);el.querySelector('.num').textContent=String(i+1).padStart(2,'0');el.querySelector('[data-up]').disabled=i===0;el.querySelector('[data-down]').disabled=i===order.length-1});
+ plan.innerHTML=order.map((id,i)=>{const s=byId[id];return `<li class="pl" draggable="true" data-id="${id}"><div class="plh"><span class="grip" aria-hidden="true">⋮⋮</span><b>${i+1}. ${s.t}</b><span class="mv"><button type="button" data-up="${id}" aria-label="Move ${s.t} up" ${i===0?'disabled':''}>↑</button><button type="button" data-down="${id}" aria-label="Move ${s.t} down" ${i===order.length-1?'disabled':''}>↓</button><a href="#${id}">Go to section</a></span></div><p class="why">${s.why}</p><div class="assets"><h3>Assets needed</h3><ul>${s.need.map(n=>`<li>${n}</li>`).join('')}</ul></div></li>`}).join('');
+ try{localStorage.setItem('la-wf-order',JSON.stringify(order))}catch(e){}
+ const isDef=order.join()===DEF.join();history.replaceState(null,'',isDef?location.pathname:'#order='+order.join(','));
+ document.getElementById('reset').disabled=isDef};
+const move=(id,d)=>{const i=order.indexOf(id),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.up){move(b.dataset.up,-1)}
+ if(b.dataset.down)move(b.dataset.down,1);
+ if(b.id==='reset'){order=DEF.slice();render()}
+ if(b.id==='share'){navigator.clipboard.writeText(location.href).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link with this order',2000)},()=>{b.textContent='Copy the address bar link'})}});
+let dragId=null;
+plan.addEventListener('dragstart',e=>{const li=e.target.closest('.pl');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+plan.addEventListener('dragend',e=>{plan.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+plan.addEventListener('dragover',e=>{const li=e.target.closest('.pl');if(!li||!dragId)return;e.preventDefault();plan.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});
+plan.addEventListener('drop',e=>{const li=e.target.closest('.pl');if(!li||!dragId)return;e.preventDefault();const to=li.dataset.id;if(to!==dragId){order.splice(order.indexOf(dragId),1);order.splice(order.indexOf(to)+(e.offsetY>li.offsetHeight/2?1:0),0,dragId);render()}dragId=null});
+render();
 }
 </script>
 </body>
