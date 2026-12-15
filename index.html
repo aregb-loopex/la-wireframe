@@ -102,6 +102,17 @@ button:disabled{opacity:.4;cursor:default}
 @keyframes flash{from{background:color-mix(in srgb,var(--blue) 18%,transparent)}to{background:transparent}}
 .moved{animation:flash 1.2s ease-out}
 html{scroll-behavior:auto!important}
+.at{display:grid;gap:6px}
+.ar{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.6fr);gap:8px;align-items:start}
+.ah{font-size:11px;font-weight:700;color:var(--muted);text-transform:none}
+.an{font-size:13px;padding-top:7px}
+.ar input,.ar textarea{font-size:13px;padding:6px 8px;min-height:32px}
+.ar textarea{resize:vertical;min-height:32px}
+.ar label{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grip{cursor:grab;padding:2px 4px}
+.pl{cursor:default}
+@media(max-width:640px){.ar{grid-template-columns:minmax(0,1fr)}.ah{display:none}.an{font-weight:600;padding-top:6px}}
 </style>
 <script async src="https://hypothes.is/embed.js"></script>
 </head>
@@ -119,7 +130,8 @@ html{scroll-behavior:auto!important}
   <section class="sec plan" id="page-sections">
    <div class="sh"><h2>Page sections</h2></div>
    <p class="why">The full section list with the assets each one needs. Drag a card, or use the arrows, to change the order. The page above follows it.</p>
-   <div class="tools"><button type="button" id="share">Copy link with this order</button><button type="button" id="reset">Reset to original order</button></div>
+   <p class="why">For each asset, write who is getting it and any comment. Your entries are saved in this browser. To send them to someone, click <b>Copy link with my order and notes</b> and send that link; when they add theirs, they send you their link back.</p>
+   <div class="tools"><button type="button" id="share">Copy link with my order and notes</button><button type="button" id="reset">Reset to original order</button></div>
    <ol id="plan"></ol>
   </section>
 </main>
@@ -207,10 +219,15 @@ const DEF=S.map(s=>s.id);
 const valid=a=>Array.isArray(a)&&a.length===DEF.length&&DEF.every(id=>a.includes(id));
 const fromHash=()=>{const m=location.hash.match(/order=([\w,]+)/);return m?m[1].split(','):null};
 let order=fromHash();if(!valid(order)){try{order=JSON.parse(localStorage.getItem('la-wf-order'))}catch(e){order=null}}if(!valid(order))order=DEF.slice();
+let N={};try{N=JSON.parse(localStorage.getItem('la-wf-notes'))||{}}catch(e){N={}}
+const saveN=()=>{try{localStorage.setItem('la-wf-notes',JSON.stringify(N))}catch(e){}};
+const b64u={enc:u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+const pack=async o=>{const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return b64u.enc(new Uint8Array(await new Response(st).arrayBuffer()))};
+const unpack=async t=>JSON.parse(await new Response(new Blob([b64u.dec(t)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
 const byId=Object.fromEntries(S.map(s=>[s.id,s]));
 const plan=document.getElementById('plan');
 const render=()=>{order.forEach((id,i)=>{const el=document.getElementById(id);secsEl.appendChild(el);el.querySelector('.num').textContent=String(i+1).padStart(2,'0');el.querySelector('[data-up]').disabled=i===0;el.querySelector('[data-down]').disabled=i===order.length-1});
- plan.innerHTML=order.map((id,i)=>{const s=byId[id];return `<li class="pl" draggable="true" data-id="${id}"><div class="plh"><span class="grip" aria-hidden="true">⋮⋮</span><b>${i+1}. ${s.t}</b><span class="mv"><button type="button" data-up="${id}" aria-label="Move ${s.t} up" ${i===0?'disabled':''}>↑</button><button type="button" data-down="${id}" aria-label="Move ${s.t} down" ${i===order.length-1?'disabled':''}>↓</button><a href="#${id}">Go to section</a></span></div><p class="why">${s.why}</p><div class="assets"><h3>Assets needed</h3><ul>${s.need.map(n=>`<li>${n}</li>`).join('')}</ul></div></li>`}).join('');
+ plan.innerHTML=order.map((id,i)=>{const s=byId[id];return `<li class="pl" data-id="${id}"><div class="plh"><span class="grip" aria-hidden="true">⋮⋮</span><b>${i+1}. ${s.t}</b><span class="mv"><button type="button" data-up="${id}" aria-label="Move ${s.t} up" ${i===0?'disabled':''}>↑</button><button type="button" data-down="${id}" aria-label="Move ${s.t} down" ${i===order.length-1?'disabled':''}>↓</button><a href="#${id}">Go to section</a></span></div><p class="why">${s.why}</p><div class="assets"><h3>Assets needed</h3><div class="at"><div class="ar ah"><span>Asset</span><span>Who gets it</span><span>Comment</span></div>${s.need.map((n,k)=>{const key=id+':'+k,v=N[key]||{};return `<div class="ar"><span class="an">${n}</span><label><span class="sr">Who gets ${n}</span><input data-n="${key}" data-f="o" placeholder="Name" value="${esc(v.o)}"></label><label><span class="sr">Comment on ${n}</span><textarea data-n="${key}" data-f="c" rows="1" placeholder="Comment">${esc(v.c)}</textarea></label></div>`}).join('')}</div></div></li>`}).join('');
  try{localStorage.setItem('la-wf-order',JSON.stringify(order))}catch(e){}
  const isDef=order.join()===DEF.join();history.replaceState(null,'',isDef?location.pathname:'#order='+order.join(','));
  document.getElementById('reset').disabled=isDef};
@@ -220,13 +237,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.up)move(b.dataset.up,-1,fp);
  if(b.dataset.down)move(b.dataset.down,1,fp);
  if(b.id==='reset'){order=DEF.slice();render()}
- if(b.id==='share'){navigator.clipboard.writeText(location.href).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link with this order',2000)},()=>{b.textContent='Copy the address bar link'})}});
+ if(b.id==='share'){pack({o:order,n:N}).then(t=>{const url=location.origin+location.pathname+'#d='+t;return navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link with my order and notes',2000)},()=>{prompt('Copy this link:',url)})})}});
+plan.addEventListener('input',e=>{const el=e.target.closest('[data-n]');if(!el)return;const k=el.dataset.n;N[k]=N[k]||{};N[k][el.dataset.f]=el.value;if(!N[k].o&&!N[k].c)delete N[k];saveN()});
+plan.addEventListener('mousedown',e=>{const li=e.target.closest('.pl');if(li)li.draggable=!!e.target.closest('.grip')});
 let dragId=null;
 plan.addEventListener('dragstart',e=>{const li=e.target.closest('.pl');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move'});
 plan.addEventListener('dragend',e=>{plan.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
 plan.addEventListener('dragover',e=>{const li=e.target.closest('.pl');if(!li||!dragId)return;e.preventDefault();plan.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));li.classList.add('over')});
 plan.addEventListener('drop',e=>{const li=e.target.closest('.pl');if(!li||!dragId)return;e.preventDefault();const to=li.dataset.id;if(to!==dragId){order.splice(order.indexOf(dragId),1);order.splice(order.indexOf(to)+(e.offsetY>li.offsetHeight/2?1:0),0,dragId);render()}dragId=null});
-render();
+(async()=>{const m=location.hash.match(/d=([\w-]+)/);if(m){try{const d=await unpack(m[1]);if(valid(d.o))order=d.o;if(d.n&&typeof d.n==='object'){const inc=Object.keys(d.n).length;if(inc&&(!Object.keys(N).length||confirm('This link has '+inc+' asset notes. Replace the notes saved in this browser with them?'))){N=d.n;saveN()}}}catch(e){}}render()})();
 }
 </script>
 </body>
