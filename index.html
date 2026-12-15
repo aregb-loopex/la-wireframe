@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LA page wireframe</title>
+<meta name="claude:search" content="A low-fidelity HTML wireframe for a Los Angeles SEO agency location page. Grey placeholder boxes show where every asset goes, section by section, with a sticky outline, an asset checklist per section, and a shared status and notes panel that teammates can edit, save and comment on.">
+<style>
+/* VOICE working document for a team: plain, grey, no visual design, easy to scan and discuss
+   IDEA a print-style wireframe: numbered sections, dashed placeholder boxes named for the real asset
+   PICTURE the page itself, built from labelled placeholders at true proportions
+   COLOUR white, greys, one blue for links and saved state
+   TYPE system sans
+   LAYOUT laptop: sticky outline left, page column centre, each section with a review panel; phone: outline becomes a top row */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--soft:light-dark(#f4f5f7,#1b1d21);--ph:light-dark(#eceef1,#24272c);--ink:light-dark(#16181c,#e9eaee);--muted:light-dark(#5d636e,#a3a8b2);--line:light-dark(#d5d9df,#353941);--dash:light-dark(#a9b0ba,#5a606a);--blue:light-dark(#1f5fd6,#7fa8ff);--ok:light-dark(#1d7a4d,#6fd3a0);--warn:light-dark(#9a6500,#f2c060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px}
+h2{font-size:22px;line-height:1.2;margin:0}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:72ch}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;max-width:1280px;margin:0 auto;padding:24px max(3vw,16px) 80px}
+aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line);border-radius:10px;padding:14px}
+aside h3{font-size:13px;color:var(--muted);font-weight:600}
+aside ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+aside a{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+aside a:hover{background:var(--soft)}
+aside a i{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;flex:none}
+aside a span{min-width:0;overflow-wrap:anywhere}
+aside a i.s-approved{color:var(--ok)}
+aside a i.s-missing{color:var(--warn)}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}aside ol{grid-template-columns:minmax(0,1fr)}}
+.intro{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:8px}
+.intro p{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.conn{font-size:13px;color:var(--muted)}
+section.sec{border-top:2px solid var(--ink);padding:22px 0 30px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.num{font-weight:700;color:var(--muted)}
+.why{color:var(--muted);font-size:14px;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+@media(max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+.canvas{display:grid;gap:12px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr))}
+@media(max-width:640px){.row{grid-template-columns:repeat(min(var(--n,1),2),minmax(0,1fr))}.row.r1m{grid-template-columns:minmax(0,1fr)}}
+.ph{border:1.5px dashed var(--dash);background:var(--ph);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:64px;position:relative}
+.ph b{font-size:13px}
+.ph span{font-size:12px;color:var(--muted)}
+.ph.img{aspect-ratio:16/10}
+.ph.sq{aspect-ratio:1}
+.ph.vid{aspect-ratio:16/9;align-items:center;text-align:center}
+.ph.vid::before{content:"▶";font-size:22px;color:var(--muted)}
+.ph.map{aspect-ratio:16/9;align-items:center;text-align:center;background:repeating-linear-gradient(45deg,var(--ph) 0 12px,var(--soft) 12px 24px)}
+.ph.logo{min-height:52px;align-items:center;text-align:center}
+.ph.stat{align-items:flex-start}
+.ph.stat em{font-style:normal;font-size:24px;font-weight:700;color:var(--muted)}
+.ph.txt{background:none}
+.ph.txt .ln{height:8px;border-radius:4px;background:var(--ph);margin-top:6px}
+.ph.btn{min-height:44px;border-radius:999px;align-items:center;text-align:center;border-style:solid}
+.ph.h{background:none;border-style:solid;min-height:44px}
+.ph.h b{font-size:17px}
+.flag{position:absolute;top:8px;right:8px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips .ph{min-height:0;padding:6px 10px;border-radius:999px;flex-direction:row}
+.review{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--soft);display:grid;gap:10px}
+.review ul{margin:0;padding-left:18px;font-size:13px}
+.review li{margin-bottom:3px}
+label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+select,input,textarea{font:14px system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+button{font:600 13px system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.saved{font-size:12px;color:var(--muted);min-height:16px}
+.src{font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#cbar{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:13px;max-width:calc(100vw - 32px)}
+#cbar button{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+#cbar button[aria-pressed="false"]{background:transparent;color:var(--blue)}
+body.cmode main{cursor:crosshair}
+body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
+#selbtn{position:absolute;z-index:60;display:none;font:13px/1 inherit;font-family:inherit;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.review label,.review>div[style],.saved,#cbar,#selbtn,aside a i,#conn{display:none!important}
+.how{border:1px solid var(--blue);border-radius:8px;padding:12px 14px;background:var(--soft)}
+</style>
+<script async src="https://hypothes.is/embed.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside aria-label="Page outline">
+  <h3>Page outline</h3>
+  <ol id="toc"></ol>
+</aside>
+<main>
+  <div class="intro">
+    <h1>Los Angeles SEO page: wireframe</h1>
+    <p>Placeholders only, no design. Sections are in the order a visitor reads them: who you are and proof first, then the LA market, how you win it, results, local presence, team and office, and the audit request last.</p>
+    <div class="how"><p><b>How to comment:</b> select any text on this page and choose <b>Annotate</b> in the small menu that pops up. Comments open in the panel on the right (use the arrow at the right edge to open it). You need a free account to comment, and everyone who opens this link sees every comment.</p></div>
+    <div class="legend"><span>▭ dashed box = asset placeholder</span><span>“Needs data” = research or input still to collect</span></div>
+    <p class="conn" id="conn">Shared notes are loading. Until they connect, changes stay on this screen only.</p>
+  </div>
+  <div id="secs"></div>
+</main>
+</div>
+<div id="cbar" data-uncommentable><span>Click anything to comment</span><button id="cmode" aria-pressed="false">Off</button></div>
+<button id="selbtn" data-uncommentable>💬 Comment</button>
+
+<script>
+{
+// block helpers: each returns a placeholder
+const T=(b,s='',c='')=>({b,s,c});
+const ph=(cls,b,s,flag)=>`<div class="ph ${cls}"><b>${b}</b>${s?`<span>${s}</span>`:''}${flag?`<i class="flag">${flag}</i>`:''}</div>`;
+const row=(n,items,m)=>`<div class="row${m?' r1m':''}" style="--n:${n}">${items.join('')}</div>`;
+const txt=(b,lines=3)=>`<div class="ph txt"><b>${b}</b>${'<div class="ln"></div>'.repeat(lines)}</div>`;
+const h=(b)=>ph('h',b,'H2 heading, written as a buyer question');
+const btn=(b)=>ph('btn',b,'');
+const ND='Needs data';
+const hoods=['Downtown LA','Santa Monica','Pasadena','Glendale','Burbank','Long Beach','San Fernando Valley','Koreatown','Culver City','West Hollywood','Torrance','Beverly Hills'];
+const cases=['Reimagine Psychiatry','Ovocontrol','Mindspace','Rushorder','Opsengine','Blogic','Sensapay','Ordersco','Provape','Olofly','Functionize (CA)','Christina Photography (CA)','Monumfab','AluminumX design','HGH for children','Fusion windows','Unify care','Randall wealth management','Reviewly','Drip IV Therapy','Qwin / Puffy'];
+
+const S=[
+{id:'hero',t:'Hero',why:'Answers “is this an LA agency, and can I trust it?” in the first screen.',
+ html:()=>[ph('h','H1: Los Angeles SEO Agency','Main keyword headline'),row(2,[txt('Intro: what we do for LA businesses',4),ph('img','Original photo from the LA office','Real photo, not stock')],1),row(2,[btn('Primary CTA: Get your free LA SEO audit'),btn('Secondary CTA: See LA results')]),row(4,[ph('stat','Google rating + review count','From Google Business Profile'),ph('stat','LA businesses served',''),ph('stat','Years in the LA market',''),ph('stat','Phone number','Click to call')])].join(''),
+ need:['H1 and intro copy','Office photo','Google rating and review count','Phone number']},
+{id:'logos',t:'LA client logos',why:'Instant recognition right under the hero, before any claims.',
+ html:()=>row(6,Array.from({length:12},(_,i)=>ph('logo','Logo '+(i+1),''))),
+ need:['12 LA client logos (permission to use)']},
+{id:'stats',t:'Local performance statistics',why:'Turns “trust us” into numbers specific to LA.',
+ html:()=>[h('How have LA businesses grown with us?'),row(3,[ph('stat','<em>000+</em> LA businesses served','',ND),ph('stat','<em>00</em> years in the LA market','',ND),ph('stat','<em>+00%</em> average growth','Define the metric: organic leads, traffic or revenue',ND)]),ph('map','Client distribution map','Pins for client locations across LA County',ND)].join(''),
+ need:['Number of LA businesses served','Years in market','Average growth and how it is measured','Client locations for the map']},
+{id:'market',t:'LA search market',why:'Shows we understand why ranking in LA is hard, before we sell the fix.',
+ html:()=>[h('Why is it so hard to rank in Los Angeles?'),txt('Short intro: what makes organic search competitive in LA',3),row(3,[ph('stat','<em>000k</em> businesses in LA County','',ND),ph('stat','<em>00M</em> local searches a month','',ND),ph('stat','<em>00M</em> AI searches a month','',ND)]),
+ `<h3 style="margin-top:6px">Competition by neighborhood</h3>`,ph('map','Neighborhood heat map','Search demand and competition level per area',ND),
+ row(4,hoods.map(n=>ph('','',n+'<br>Competition: low / medium / high · top searches · map pack density'))),
+ `<h3 style="margin-top:6px">Competition by industry</h3>`,
+ row(3,['Entertainment','Legal','Healthcare','Real estate','E-commerce','Technology'].map(n=>ph('',n,'Example search, how many businesses compete, what it takes to rank',ND)))].join(''),
+ need:['LA business count','Monthly local and AI search volumes','Competition level for 12 neighborhoods','6 industry competition examples']},
+{id:'report',t:'LA Search Report 2027',why:'Original research makes the page unique and gives AI answers something to cite.',
+ html:()=>[h('What did we find when we analyzed 500 LA businesses?'),row(2,[ph('img','Report cover','LA Search Report 2027'),txt('Key findings: 3 to 5 headline stats with one-line takeaways',6)],1),
+ row(4,['Organic visibility','Backlink profiles','Google Maps visibility','AI search visibility','Technical SEO','Content quality','Brand mentions','Industry comparison'].map(n=>ph('stat',n,'One finding',ND))),btn('Download the full report')].join(''),
+ need:['Research paper: 500 businesses across 10 industries','Findings for each of the 7 metrics','Report PDF and cover']},
+{id:'services',t:'How we win local search in LA (services)',why:'After the market problem, show the 4 ways we solve it, each with LA proof.',
+ html:()=>[h('What do your Los Angeles SEO services include?'),
+ row(2,[`<div class="canvas">${ph('',  'Local backlinks','Card: what it is + LA proof')}${row(2,[ph('','Local partnerships','List or logos',ND),ph('','Local directories','List of LA directories')])}</div>`,
+ `<div class="canvas">${ph('','Google Business Profile','Card: what it is + LA proof')}${ph('img','Grid rank tracking screenshot','Map grid for an LA client, before and after')}</div>`],1),
+ row(2,[`<div class="canvas">${ph('','AI visibility','Card: what it is + LA proof')}${ph('','Local prompt tracking table','Each LA prompt we track and where the client appears',ND)}</div>`,
+ `<div class="canvas">${ph('','Digital PR','Card: what it is + LA proof')}${row(3,[ph('logo','LA outlet 1','',ND),ph('logo','LA outlet 2','',ND),ph('logo','LA outlet 3','',ND)])}<span class="src">LA press coverage across all clients: ask Vahan</span></div>`],1)].join(''),
+ need:['Local partnership list','LA directory list','Grid rank screenshots','LA prompt tracking examples','LA press coverage (from Vahan)']},
+{id:'cases',t:'LA case studies',why:'Proof by industry; the LA filter lets visitors find a business like theirs.',
+ html:()=>[h('What results have LA businesses like mine seen?'),`<div class="chips">${['All','Los Angeles only','Healthcare','E-commerce','SaaS and tech','Finance','Home services'].map(f=>ph('',f,'')).join('')}</div>`,
+ row(4,cases.map(c=>ph('',c,'Logo · industry · 1 key result · link'))),btn('See all case studies')].join(''),
+ need:['21 case study cards: logo, industry, key result, link','Industry tag for each, for the filter','Location tag (LA or California) for each']},
+{id:'stories',t:'Client success stories (video)',why:'Real owners explaining their problem is the strongest proof for burned buyers.',
+ html:()=>[h('How did we solve their SEO problems?'),row(3,[1,2,3].map(i=>`<div class="canvas">${ph('vid','YouTube video '+i,'Client business, challenge, how SEO/AEO solved it')}${txt('Client name, industry, 1 result',1)}</div>`))].join(''),
+ need:['3 YouTube videos','Title and one result for each']},
+{id:'testimonials',t:'Testimonials and Google reviews',why:'Social proof right before the local presence and contact sections.',
+ html:()=>[h('What do LA clients say about working with us?'),row(2,[ph('vid','Video testimonial',''),`<div class="canvas">${[1,2,3].map(i=>txt('Text testimonial '+i+': quote, name, role, business',2)).join('')}</div>`],1),ph('','Embedded Google reviews','Live reviews from the LA Google Business Profile')].join(''),
+ need:['1 video testimonial','3 text testimonials with permission','Google reviews embed code']},
+{id:'community',t:'LA community presence',why:'Shows we are part of the LA business scene, not a remote vendor.',
+ html:()=>[h('Where else will I see you in Los Angeles?'),row(2,[ph('img','Sponsorship: Character dance studio',''),ph('img','Sponsorship: Mindspace','')],1),
+ row(3,[ph('','Podcasts and interviews','Grantt PPC and SEO · Theralytics'),ph('','Conferences and events in LA','Name, date, photo',ND),ph('','University connections','Berkeley consulting')]),
+ row(4,[1,2,3,4].map(i=>ph('logo','Local business award '+i,'',ND)))].join(''),
+ need:['Sponsorship photos','Podcast links','Event list and photos','University details','Award badges']},
+{id:'team',t:'Local team',why:'A named LA lead removes the “who will I actually work with?” worry.',
+ html:()=>[h('Who will lead my LA project?'),row(2,[ph('sq','Headshot',''),`<div class="canvas">${ph('','Name',' ')}${ph('','Position','Local leadership for LA projects')}${txt('Short bio',4)}${btn('Book a call with [name]')}</div>`],1)].join(''),
+ need:['Name','Headshot','Position','Bio']},
+{id:'office',t:'LA office',why:'Confirms a real local address and gives the page its strongest local signal.',
+ html:()=>[h('Where is your Los Angeles office?'),row(3,[ph('img','Office photo',''),ph('img','Exterior signage photo',''),ph('img','Interior signage photo','')]),
+ row(2,[ph('map','Embedded Google Business Profile map',''),`<div class="canvas">${ph('','Address','')}${ph('','Phone number','Click to call')}${ph('','Office hours','')}${ph('','Email and contact info','')}</div>`],1)].join(''),
+ need:['Address','Phone','Office hours','Contact email','3 office photos','Map embed code']},
+{id:'faq',t:'FAQ',why:'Catches the last objections and targets question searches and AI answers.',
+ html:()=>[h('What else do LA business owners ask?'),...[1,2,3,4,5,6].map(i=>ph('','Question '+i,'Answer opens on click'))].join(''),
+ need:['6 to 10 questions from the copy']},
+{id:'audit',t:'Free audit request',why:'One clear next step at the end, with the office contact beside it.',
+ html:()=>[h('How do I get a free Los Angeles SEO audit?'),row(2,[`<div class="canvas">${txt('What the audit includes',3)}${ph('','How it works: 3 steps','Send the form · get your audit · talk it through')}${ph('','Phone and office hours','')}</div>`,`<div class="canvas">${['Name','Email','Business and website','Areas you serve','Top 3 competitors'].map(f=>ph('',f+' field','')).join('')}${btn('Get my free Los Angeles SEO audit')}</div>`],1)].join(''),
+ need:['Form fields confirmed','Where form submissions go']}
+];
+
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=[['todo','Not started'],['missing','Waiting on assets'],['review','Ready for review'],['approved','Approved']];
+document.getElementById('secs').innerHTML=S.map((s,i)=>`<section class="sec" id="${s.id}" data-id="${s.id}">
+ <div class="sh"><span class="num">${String(i+1).padStart(2,'0')}</span><h2>${s.t}</h2></div>
+ <p class="why">${s.why}</p>
+ <div class="cols"><div class="canvas">${s.html()}</div>
+ <div class="review">
+  <h3>Assets needed</h3><ul>${s.need.map(n=>`<li>${n}</li>`).join('')}</ul>
+  <label for="st-${s.id}">Status<select id="st-${s.id}" data-k="status">${ST.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></label>
+  <label for="ow-${s.id}">Owner<input id="ow-${s.id}" data-k="owner" placeholder="Who is collecting this"></label>
+  <label for="nt-${s.id}">Notes<textarea id="nt-${s.id}" data-k="notes" placeholder="What’s missing, links to assets, decisions"></textarea></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-save="${s.id}">Save</button><button type="button" data-comment="${s.id}">Comment on this section</button></div>
+  <div class="saved" id="sv-${s.id}" role="status"></div>
+ </div></div></section>`).join('');
+const toc=document.getElementById('toc');
+const drawToc=()=>{toc.innerHTML=S.map((s,i)=>{const v=document.getElementById('st-'+s.id).value;const lab=ST.find(o=>o[0]===v)[1];return `<li><a href="#${s.id}"><span>${i+1}. ${s.t}</span><i class="s-${v}">${lab}</i></a></li>`}).join('')};
+drawToc();
+document.addEventListener('change',e=>{if(e.target.dataset.k==='status')drawToc()});
+
+let db=null,comments=null;
+const fields=id=>({status:document.getElementById('st-'+id).value,owner:document.getElementById('ow-'+id).value,notes:document.getElementById('nt-'+id).value});
+const apply=(id,d)=>{for(const k of ['status','owner','notes']){const el=document.getElementById((k==='status'?'st-':k==='owner'?'ow-':'nt-')+id);if(el&&document.activeElement!==el&&d[k]!==undefined)el.value=d[k]}};
+const save=async id=>{const sv=document.getElementById('sv-'+id);if(!db){sv.textContent='Not connected: shared saving is unavailable here.';return}
+ sv.textContent='Saving…';try{await db.doc('sections/'+id).set({...fields(id),updated:new Date().toISOString()});const t=new Date();sv.textContent='Saved at '+t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(err){sv.textContent='Could not save: you may need edit access to this page.'}};
+document.addEventListener('click',async e=>{const s=e.target.dataset.save;if(s)save(s);const c=e.target.dataset.comment;if(c){if(comments&&comments.openComposer){try{await comments.openComposer({element:document.getElementById(c)})}catch(err){alertMsg(c)}}else alertMsg(c)}});
+
+const cm=document.getElementById('cmode'),selbtn=document.getElementById('selbtn');
+const needComments=()=>{if(!comments){alert0();return false}return true};
+const alert0=()=>{document.getElementById('conn').textContent='Commenting isn’t available in this view. Open the page on claude.ai to comment.'};
+const setMode=on=>{if(!on&&hov){hov.classList.remove('chov');hov=null}document.body.classList.toggle('cmode',on);cm.setAttribute('aria-pressed',on);cm.textContent=on?'On':'Off'};
+let hov=null;document.addEventListener('mouseover',e=>{if(hov)hov.classList.remove('chov');hov=null;if(!document.body.classList.contains('cmode'))return;const el=e.target.closest('main *');if(el){hov=el;el.classList.add('chov')}});
+cm.addEventListener('click',()=>setMode(!document.body.classList.contains('cmode')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMode(false)});
+document.addEventListener('click',async e=>{if(!document.body.classList.contains('cmode'))return;const el=e.target.closest('main *');if(!el)return;e.preventDefault();e.stopImmediatePropagation();if(!needComments())return;try{await comments.openComposer({element:el})}catch(err){}},true);
+let lastRange=null;
+const placeSel=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){selbtn.style.display='none';return}
+ const r=sel.getRangeAt(0);if(!r.toString().trim()||!document.querySelector('main').contains(r.commonAncestorContainer)){selbtn.style.display='none';return}
+ lastRange=r.cloneRange();const b=r.getBoundingClientRect();selbtn.style.display='block';
+ selbtn.style.top=(scrollY+b.bottom+8)+'px';selbtn.style.left=Math.max(8,Math.min(scrollX+b.left,scrollX+innerWidth-130))+'px'};
+document.addEventListener('mouseup',()=>setTimeout(placeSel,0));
+document.addEventListener('keyup',e=>{if(e.shiftKey)placeSel()});
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s||s.isCollapsed)selbtn.style.display='none'});
+selbtn.addEventListener('mousedown',e=>e.preventDefault());
+selbtn.addEventListener('click',async()=>{selbtn.style.display='none';if(!lastRange||!needComments())return;try{await comments.openComposer({range:lastRange})}catch(err){}});
+const alertMsg=id=>{document.getElementById('sv-'+id).textContent='Use the Comment button at the top of the page, then click this section.'};
+
+(async()=>{
+ const conn=document.getElementById('conn');
+ try{comments=await window.claude?.use?.('comments')}catch(e){}
+ try{db=await window.claude?.use?.('db')}catch(e){db=null}
+ if(!db){conn.textContent='Shared notes aren’t available in this view. Open the page on claude.ai to save notes.';return}
+ conn.textContent='Connected: notes you save are shared with everyone who can open this page.';
+ const timer=setTimeout(()=>{conn.textContent='Shared notes are slow to load. You can keep working; saved notes will appear when they arrive.'},10000);
+ db.collection('sections').onSnapshot(snap=>{clearTimeout(timer);for(const d of snap.docs){if(S.some(s=>s.id===d.id))apply(d.id,d.data())}drawToc();
+   for(const d of snap.docs){const u=d.data().updated;const sv=document.getElementById('sv-'+d.id);if(u&&sv&&!sv.textContent)sv.textContent='Last saved '+new Date(u).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}},
+  err=>{clearTimeout(timer);conn.textContent='Could not load shared notes.'});
+})();
+}
+</script>
+</body>
+</html>
