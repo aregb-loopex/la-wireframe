@@ -131,6 +131,9 @@ body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
 #panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 #panel .list{overflow:auto;padding:10px 14px;display:grid;gap:10px;align-content:start}
 .cm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.cm.done{opacity:.6}.cm.done p{text-decoration:line-through}
+.cm .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.cm .acts button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer}.cm .acts button.del{color:#b3261e}.cm .tag{font-size:11px;font-weight:600;color:#1e7a3c}
+#ptoggle{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer;margin-bottom:10px}
 .cm .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 .cm .where{font-size:12px;font-weight:600;margin:2px 0}
 .cm .q{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin:4px 0}
@@ -145,7 +148,7 @@ body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
   <div class="intro">
     <h1>Los Angeles SEO page: wireframe</h1>
     <p>Placeholders only, no design. Sections are in the order a visitor reads them: who you are and proof first, then the LA market, how you win it, results, local presence, team and office, and the audit request last. To change the order, use the arrows next to each section title, or drag the cards in <a href="#page-sections">Page sections</a> at the end.</p>
-    <div class="how"><p><b>How to comment:</b> select any text and press <b>Comment</b>, or switch on <b>Click to comment</b> (bottom right) and click any box. Type your name once; no account needed. All comments, names and notes are saved for everyone, and <b>Comments</b> (bottom right) lists them all.</p><p class="conn" id="conn"></p></div>
+    <div class="how"><p><b>How to comment:</b> select any text and press <b>Comment</b>, or switch on <b>Click to comment</b> (bottom right) and click any box. Type your name once; no account needed. All comments, names and notes are saved for everyone, and <b>Comments</b> (bottom right) lists them all, where you can resolve or delete each one.</p><p class="conn" id="conn"></p></div>
     <div class="legend"><span>▭ dashed box = asset placeholder</span><span>“Needs data” = research or input still to collect</span></div>
     
   </div>
@@ -309,7 +312,7 @@ $('popcancel').onclick=closePop;
 $('popsave').onclick=async()=>{const text=$('poptxt').value.trim();if(!text){$('popmsg').textContent='Write a comment first.';return}
  if(!nameEl.value.trim()){$('popmsg').textContent='Add your name in the box at the bottom right first.';nameEl.focus();return}
  const key=pathOf(target);if(!key){$('popmsg').textContent='Pick something inside a section.';return}
- const row={type:'comment',key,name:nameEl.value.trim(),text,quote};
+ const row={type:'comment',key,name:nameEl.value.trim(),text,quote,extra:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
  $('popmsg').textContent='Saving…';
  if(RT.on){try{await post(row);rows.push({...row,t:new Date().toISOString()});closePop();draw()}catch(e){$('popmsg').textContent='Could not save. Check your connection and try again.'}}
  else{const loc=JSON.parse(localStorage.getItem('la-wf-local')||'[]');loc.push({...row,t:new Date().toISOString()});localStorage.setItem('la-wf-local',JSON.stringify(loc));rows=loc;closePop();draw()}};
@@ -333,20 +336,33 @@ document.addEventListener('mouseover',e=>{if(hov)hov.classList.remove('chov');ho
 document.addEventListener('click',e=>{if(!document.body.classList.contains('cmode'))return;const t=tgt(e);const el=t&&t.closest('#secs section.sec *');if(!el||el.closest('.mv,.cbadge'))return;e.preventDefault();e.stopPropagation();el.classList.remove('chov');setMode(false);openPop(el,'',e.pageX,e.pageY)},true);
 // ---- panel + badges
 const panel=$('panel');$('copen').onclick=()=>panel.classList.toggle('open');$('pclose').onclick=()=>panel.classList.remove('open');
-const comments=()=>rows.filter(r=>r.type==='comment');
+const cidOf=c=>c.extra||('t'+c.t+c.name);
+const statusMap=()=>{const m={};rows.forEach(r=>{if(r.type==='status')m[r.key]=r.text});return m};
+const comments=()=>{const m=statusMap();return rows.filter(r=>r.type==='comment'&&m[cidOf(r)]!=='deleted').map(r=>({...r,done:m[cidOf(r)]==='resolved'}))};
+let showDone=false;
+const setStatus=async(c,st)=>{const row={type:'status',key:cidOf(c),name:nameEl.value.trim(),text:st};
+ if(RT.on){await post(row);rows.push({...row,t:new Date().toISOString()})}
+ else{const loc=JSON.parse(localStorage.getItem('la-wf-local')||'[]');loc.push({...row,t:new Date().toISOString()});localStorage.setItem('la-wf-local',JSON.stringify(loc));rows=loc}
+ draw()};
 const fmt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
 const jump=key=>{const el=elOf(key);if(!el)return;el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
-const draw=()=>{const cs=comments();$('copen').textContent='Comments ('+cs.length+')';
+const draw=()=>{const all=comments();const cs=all.filter(c=>!c.done);const nDone=all.length-cs.length;$('copen').textContent='Comments ('+cs.length+')';
  document.querySelectorAll('.cbadge').forEach(b=>b.remove());document.querySelectorAll('.hascm').forEach(e=>e.classList.remove('hascm'));
  const bySec={};cs.forEach(c=>{const id=String(c.key).split('|')[0];(bySec[id]=bySec[id]||[]).push(c);const el=elOf(c.key);if(el)el.classList.add('hascm')});
  for(const id in bySec){const h=document.querySelector('#'+CSS.escape(id)+' .sh h2');if(h){const b=document.createElement('button');b.type='button';b.className='cbadge';b.textContent='💬 '+bySec[id].length;b.setAttribute('aria-label',bySec[id].length+' comments on this section');b.onclick=()=>{panel.classList.add('open');const f=$('plist').querySelector('[data-sec="'+id+'"]');f&&f.scrollIntoView({block:'start'})};h.after(b)}}
  const list=$('plist');list.innerHTML='';
- if(!cs.length){list.innerHTML='<p class="why">No comments yet. Select text or use Click to comment.</p>';return}
+ if(nDone){const t=document.createElement('button');t.type='button';t.id='ptoggle';t.textContent=showDone?'Hide resolved ('+nDone+')':'Show resolved ('+nDone+')';t.onclick=()=>{showDone=!showDone;draw()};list.appendChild(t)}
+ const shown=showDone?all:cs;
+ if(!shown.length){list.insertAdjacentHTML('beforeend','<p class="why">'+(all.length?'All comments are resolved.':'No comments yet. Select text or use Click to comment.')+'</p>');return}
  const order=[...document.querySelectorAll('#secs > section.sec')].map(s=>s.id);
- cs.slice().sort((a,b)=>order.indexOf(String(a.key).split('|')[0])-order.indexOf(String(b.key).split('|')[0])||String(a.t).localeCompare(String(b.t))).forEach(c=>{const id=String(c.key).split('|')[0];
-  const d=document.createElement('div');d.className='cm';d.dataset.sec=id;
-  d.innerHTML=`<div class="meta"><b>${esc(unq(c.name))}</b><span>${esc(fmt(c.t))}</span></div><div class="where">${esc(titleOf(id))}</div>${c.quote?`<div class="q">“${esc(unq(c.quote)).slice(0,300)}”</div>`:''}<p>${esc(unq(c.text))}</p><a href="#" data-k="${esc(c.key)}">Show on page</a>`;
-  d.querySelector('a').onclick=e=>{e.preventDefault();jump(c.key)};list.appendChild(d)})};
+ shown.slice().sort((a,b)=>order.indexOf(String(a.key).split('|')[0])-order.indexOf(String(b.key).split('|')[0])||String(a.t).localeCompare(String(b.t))).forEach(c=>{const id=String(c.key).split('|')[0];
+  const d=document.createElement('div');d.className='cm'+(c.done?' done':'');d.dataset.sec=id;
+  d.innerHTML=`<div class="meta"><b>${esc(unq(c.name))}</b><span>${esc(fmt(c.t))}</span></div><div class="where">${esc(titleOf(id))}</div>${c.quote?`<div class="q">“${esc(unq(c.quote)).slice(0,300)}”</div>`:''}<p>${esc(unq(c.text))}</p><div class="acts"><a href="#" data-k="${esc(c.key)}">Show on page</a>${c.done?'<span class="tag">✓ Resolved</span>':''}<button type="button" class="res">${c.done?'Reopen':'Resolve'}</button><button type="button" class="del">Delete</button><span class="err"></span></div>`;
+  d.querySelector('a').onclick=e=>{e.preventDefault();jump(c.key)};
+  const fail=()=>{d.querySelector('.err').textContent='Could not save. Try again.'};
+  d.querySelector('.res').onclick=()=>setStatus(c,c.done?'open':'resolved').catch(fail);
+  const del=d.querySelector('.del');del.onclick=()=>{if(del.dataset.sure){setStatus(c,'deleted').catch(fail)}else{del.dataset.sure=1;del.textContent='Click again to delete';setTimeout(()=>{if(del.isConnected){delete del.dataset.sure;del.textContent='Delete'}},4000)}};
+  list.appendChild(d)})};
 // ---- shared notes + order
 const apply=()=>{let o=null;const notes={};for(const r of rows){if(r.type==='order'){try{o=JSON.parse(unq(r.extra))}catch(e){}}if(r.type==='note'){try{notes[r.key]=JSON.parse(unq(r.extra))}catch(e){}}}
  if(o&&window.WF&&WF.valid(o)){lastOrder=o.join();WF.setOrder(o)}
