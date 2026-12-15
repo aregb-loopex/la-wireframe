@@ -83,7 +83,7 @@ button:hover{border-color:var(--blue)}
 body.cmode main{cursor:crosshair}
 body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
 #selbtn{position:absolute;z-index:60;display:none;font:13px/1 inherit;font-family:inherit;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.review label,.review>div[style],.saved,#cbar,#selbtn,aside a i,#conn{display:none!important}
+.review label,.review>div[style],aside a i{display:none!important}
 .how{border:1px solid var(--blue);border-radius:8px;padding:12px 14px;background:var(--soft)}
 .shell{grid-template-columns:minmax(0,1fr)!important;max-width:1000px}
 .sh .mv{margin-left:auto;display:flex;gap:6px}
@@ -113,8 +113,31 @@ html{scroll-behavior:auto!important}
 .grip{cursor:grab;padding:2px 4px}
 .pl{cursor:default}
 @media(max-width:640px){.ar{grid-template-columns:minmax(0,1fr)}.ah{display:none}.an{font-weight:600;padding-top:6px}}
+#cbar{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:13px;max-width:calc(100vw - 32px)}
+#cbar input{width:130px;min-height:32px;font-size:13px;padding:4px 8px}
+#cbar button{min-height:32px}
+#cbar button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+body.cmode main{cursor:crosshair}
+body.cmode .chov{outline:2px solid var(--blue);outline-offset:2px}
+#selbtn{position:absolute;z-index:60;display:none;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:0 12px;min-height:32px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+#pop{position:absolute;z-index:70;display:none;width:min(340px,calc(100vw - 24px));background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#pop .q{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin:0 0 8px;max-height:60px;overflow:hidden}
+#pop textarea{min-height:80px}
+#pop .row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.cbadge{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:12px;font-weight:600;color:#fff;background:var(--blue);border:0;border-radius:999px;padding:0 9px;min-height:24px;vertical-align:middle;cursor:pointer}
+.hascm{box-shadow:inset 3px 0 0 var(--blue)}
+#panel{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(380px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);display:none;flex-direction:column}
+#panel.open{display:flex}
+#panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+#panel .list{overflow:auto;padding:10px 14px;display:grid;gap:10px;align-content:start}
+.cm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft)}
+.cm .meta{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.cm .where{font-size:12px;font-weight:600;margin:2px 0}
+.cm .q{font-size:12px;color:var(--muted);border-left:3px solid var(--line);padding-left:8px;margin:4px 0}
+.cm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm a{font-size:12px}
+.flash{animation:flash 1.6s ease-out}
 </style>
-<script async src="https://hypothes.is/embed.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -122,7 +145,7 @@ html{scroll-behavior:auto!important}
   <div class="intro">
     <h1>Los Angeles SEO page: wireframe</h1>
     <p>Placeholders only, no design. Sections are in the order a visitor reads them: who you are and proof first, then the LA market, how you win it, results, local presence, team and office, and the audit request last. To change the order, use the arrows next to each section title, or drag the cards in <a href="#page-sections">Page sections</a> at the end.</p>
-    <div class="how"><p><b>How to comment:</b> select any text on this page and choose <b>Annotate</b> in the small menu that pops up. Comments open in the panel on the right (use the arrow at the right edge to open it). You need a free account to comment, and everyone who opens this link sees every comment.</p></div>
+    <div class="how"><p><b>How to comment:</b> select any text and press <b>Comment</b>, or switch on <b>Click to comment</b> (bottom right) and click any box. Type your name once; no account needed. All comments, names and notes are saved for everyone, and <b>Comments</b> (bottom right) lists them all.</p><p class="conn" id="conn"></p></div>
     <div class="legend"><span>▭ dashed box = asset placeholder</span><span>“Needs data” = research or input still to collect</span></div>
     
   </div>
@@ -130,13 +153,17 @@ html{scroll-behavior:auto!important}
   <section class="sec plan" id="page-sections">
    <div class="sh"><h2>Page sections</h2></div>
    <p class="why">The full section list with the assets each one needs. Drag a card, or use the arrows, to change the order. The page above follows it.</p>
-   <p class="why">For each asset, write who is getting it and any comment. Your entries are saved in this browser. To send them to someone, click <b>Copy link with my order and notes</b> and send that link; when they add theirs, they send you their link back.</p>
+   <p class="why">For each asset, write who is getting it and any comment. Entries save automatically and everyone with the link sees them. The section order is shared too.</p>
    <div class="tools"><button type="button" id="share">Copy link with my order and notes</button><button type="button" id="reset">Reset to original order</button></div>
    <ol id="plan"></ol>
   </section>
 </main>
 </div>
 
+<div id="cbar"><label><span class="sr">Your name</span><input id="cname" placeholder="Your name"></label><button type="button" id="cmode" aria-pressed="false">Click to comment</button><button type="button" id="copen">Comments (0)</button></div>
+<button type="button" id="selbtn">💬 Comment</button>
+<div id="pop" role="dialog" aria-label="Add a comment"><p class="q" id="popq"></p><label><span class="sr">Comment</span><textarea id="poptxt" placeholder="Write a comment"></textarea></label><div class="row"><button type="button" id="popcancel">Cancel</button><button type="button" id="popsave">Save comment</button></div><div class="saved" id="popmsg"></div></div>
+<aside id="panel" aria-label="All comments"><header><b>Comments</b><button type="button" id="pclose">Close</button></header><div class="list" id="plist"></div></aside>
 <script>
 {
 // block helpers: each returns a placeholder
@@ -229,16 +256,18 @@ const plan=document.getElementById('plan');
 const render=()=>{order.forEach((id,i)=>{const el=document.getElementById(id);secsEl.appendChild(el);el.querySelector('.num').textContent=String(i+1).padStart(2,'0');el.querySelector('[data-up]').disabled=i===0;el.querySelector('[data-down]').disabled=i===order.length-1});
  plan.innerHTML=order.map((id,i)=>{const s=byId[id];return `<li class="pl" data-id="${id}"><div class="plh"><span class="grip" aria-hidden="true">⋮⋮</span><b>${i+1}. ${s.t}</b><span class="mv"><button type="button" data-up="${id}" aria-label="Move ${s.t} up" ${i===0?'disabled':''}>↑</button><button type="button" data-down="${id}" aria-label="Move ${s.t} down" ${i===order.length-1?'disabled':''}>↓</button><a href="#${id}">Go to section</a></span></div><p class="why">${s.why}</p><div class="assets"><h3>Assets needed</h3><div class="at"><div class="ar ah"><span>Asset</span><span>Who gets it</span><span>Comment</span></div>${s.need.map((n,k)=>{const key=id+':'+k,v=N[key]||{};return `<div class="ar"><span class="an">${n}</span><label><span class="sr">Who gets ${n}</span><input data-n="${key}" data-f="o" placeholder="Name" value="${esc(v.o)}"></label><label><span class="sr">Comment on ${n}</span><textarea data-n="${key}" data-f="c" rows="1" placeholder="Comment">${esc(v.c)}</textarea></label></div>`}).join('')}</div></div></li>`}).join('');
  try{localStorage.setItem('la-wf-order',JSON.stringify(order))}catch(e){}
- const isDef=order.join()===DEF.join();history.replaceState(null,'',isDef?location.pathname:'#order='+order.join(','));
+ window.RT&&RT.order(order);
+ const isDef=order.join()===DEF.join();if(!window.RT||!RT.on)history.replaceState(null,'',isDef?location.pathname:'#order='+order.join(','));
  document.getElementById('reset').disabled=isDef};
 const move=(id,d,fromPlan)=>{const i=order.indexOf(id),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render();const el=fromPlan?plan.querySelector(`[data-id="${id}"]`):document.getElementById(id);el.scrollIntoView({block:'start'});el.classList.remove('moved');void el.offsetWidth;el.classList.add('moved')};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;
  const fp=!!b.closest('#plan');
  if(b.dataset.up)move(b.dataset.up,-1,fp);
  if(b.dataset.down)move(b.dataset.down,1,fp);
  if(b.id==='reset'){order=DEF.slice();render()}
  if(b.id==='share'){pack({o:order,n:N}).then(t=>{const url=location.origin+location.pathname+'#d='+t;return navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link with my order and notes',2000)},()=>{prompt('Copy this link:',url)})})}});
-plan.addEventListener('input',e=>{const el=e.target.closest('[data-n]');if(!el)return;const k=el.dataset.n;N[k]=N[k]||{};N[k][el.dataset.f]=el.value;if(!N[k].o&&!N[k].c)delete N[k];saveN()});
+plan.addEventListener('input',e=>{const el=e.target.closest('[data-n]');if(!el)return;const k=el.dataset.n;N[k]=N[k]||{};N[k][el.dataset.f]=el.value;if(!N[k].o&&!N[k].c)delete N[k];saveN();window.RT&&RT.note(k,N[k]||{})});
+window.WF={valid,setOrder(o){if(valid(o)&&o.join()!==order.join()){order=o.slice();render()}},setNote(k,v){N[k]=v;if(!v.o&&!v.c)delete N[k];saveN();for(const f of ['o','c']){const el=plan.querySelector(`[data-n="${k}"][data-f="${f}"]`);if(el&&document.activeElement!==el)el.value=v[f]||''}},getN:()=>N};
 plan.addEventListener('mousedown',e=>{const li=e.target.closest('.pl');if(li)li.draggable=!!e.target.closest('.grip')});
 let dragId=null;
 plan.addEventListener('dragstart',e=>{const li=e.target.closest('.pl');if(!li)return;dragId=li.dataset.id;li.classList.add('drag');e.dataTransfer.effectAllowed='move'});
@@ -247,6 +276,88 @@ plan.addEventListener('dragover',e=>{const li=e.target.closest('.pl');if(!li||!d
 plan.addEventListener('drop',e=>{const li=e.target.closest('.pl');if(!li||!dragId)return;e.preventDefault();const to=li.dataset.id;if(to!==dragId){order.splice(order.indexOf(dragId),1);order.splice(order.indexOf(to)+(e.offsetY>li.offsetHeight/2?1:0),0,dragId);render()}dragId=null});
 (async()=>{const m=location.hash.match(/d=([\w-]+)/);if(m){try{const d=await unpack(m[1]);if(valid(d.o))order=d.o;if(d.n&&typeof d.n==='object'){const inc=Object.keys(d.n).length;if(inc&&(!Object.keys(N).length||confirm('This link has '+inc+' asset notes. Replace the notes saved in this browser with them?'))){N=d.n;saveN()}}}catch(e){}}render()})();
 }
+</script>
+
+<script>
+(()=>{
+const API='https://opixfpmicrdlikpripyo.supabase.co/rest/v1/wf_rows';
+const $=id=>document.getElementById(id);
+const conn=$('conn');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unq=v=>String(v??'').replace(/^'(?=[=+\-@])/,'');
+const nameEl=$('cname');nameEl.value=localStorage.getItem('la-wf-name')||'';
+nameEl.addEventListener('input',()=>localStorage.setItem('la-wf-name',nameEl.value.trim()));
+const RT=window.RT={on:!!API&&!API.startsWith('__'),order(){},note(){}};
+let rows=[],lastOrder='',noteTimers={},pendingNotes={};
+const KEY='sb_publishable_fM49aN_ELLc4tbDBfLL7Wg_Lm5AmFJz';
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+const cut=(v,n)=>String(v??'').slice(0,n);
+const post=d=>fetch(API,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({type:cut(d.type,20),key:cut(d.key,300),name:cut(d.name,80),text:cut(d.text,4000),quote:cut(d.quote,500),extra:cut(d.extra,4000)})}).then(r=>{if(!r.ok)throw new Error('save '+r.status)});
+if(RT.on){const sb=$('share');if(sb)sb.style.display='none'}
+if(!RT.on){conn.textContent='Shared saving is not connected yet, so comments and notes stay in this browser for now.'}
+// ---- anchors
+const secOf=el=>el.closest('section.sec');
+const pathOf=el=>{const sec=secOf(el);if(!sec)return null;const parts=[];let n=el;while(n&&n!==sec){const p=n.parentElement;parts.unshift([...p.children].indexOf(n));n=p}return sec.id+'|'+parts.join('.')};
+const elOf=key=>{const [id,path]=String(key).split('|');let n=document.getElementById(id);if(!n)return null;if(path)for(const i of path.split('.').map(Number)){if(!n.children[i])break;n=n.children[i]}return n};
+const titleOf=id=>{const h=document.querySelector('#'+CSS.escape(id)+' h2');return h?h.textContent:id};
+// ---- composer
+let target=null,quote='';
+const pop=$('pop'),selbtn=$('selbtn');
+const openPop=(el,q,x,y)=>{target=el;quote=q||'';$('popq').textContent=quote?('“'+quote.slice(0,160)+'”'):('On: '+(el.querySelector('b,h2,h3')?.textContent||el.textContent).trim().slice(0,80));$('popq').style.display='block';$('popmsg').textContent='';pop.style.display='block';const w=pop.offsetWidth;pop.style.left=Math.max(8,Math.min(x,scrollX+innerWidth-w-8))+'px';pop.style.top=(y+8)+'px';$('poptxt').focus()};
+const closePop=()=>{pop.style.display='none';$('poptxt').value='';target=null};
+$('popcancel').onclick=closePop;
+$('popsave').onclick=async()=>{const text=$('poptxt').value.trim();if(!text){$('popmsg').textContent='Write a comment first.';return}
+ if(!nameEl.value.trim()){$('popmsg').textContent='Add your name in the box at the bottom right first.';nameEl.focus();return}
+ const key=pathOf(target);if(!key){$('popmsg').textContent='Pick something inside a section.';return}
+ const row={type:'comment',key,name:nameEl.value.trim(),text,quote};
+ $('popmsg').textContent='Saving…';
+ if(RT.on){try{await post(row);rows.push({...row,t:new Date().toISOString()});closePop();draw()}catch(e){$('popmsg').textContent='Could not save. Check your connection and try again.'}}
+ else{const loc=JSON.parse(localStorage.getItem('la-wf-local')||'[]');loc.push({...row,t:new Date().toISOString()});localStorage.setItem('la-wf-local',JSON.stringify(loc));rows=loc;closePop();draw()}};
+// select to comment
+let lastRange=null;
+const placeSel=()=>{const sel=getSelection();if(!sel||sel.isCollapsed||!sel.rangeCount){selbtn.style.display='none';return}
+ const r=sel.getRangeAt(0);const anc=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentElement;
+ if(!r.toString().trim()||!anc.closest('#secs section.sec')){selbtn.style.display='none';return}
+ lastRange={el:anc,q:r.toString().trim()};const b=r.getBoundingClientRect();selbtn.style.display='block';selbtn.style.top=(scrollY+b.bottom+6)+'px';selbtn.style.left=Math.max(8,Math.min(scrollX+b.left,scrollX+innerWidth-140))+'px'};
+function tgt(e){const t=e.target;return t&&t.nodeType===1?t:(t&&t.parentElement)||null}
+document.addEventListener('mouseup',e=>{const t=tgt(e);if(!t||t.closest('#pop,#selbtn,#cbar,#panel'))return;setTimeout(placeSel,0)});
+document.addEventListener('keyup',e=>{if(e.shiftKey)placeSel()});
+selbtn.addEventListener('mousedown',e=>e.preventDefault());
+selbtn.onclick=()=>{selbtn.style.display='none';if(!lastRange)return;const r=getSelection().rangeCount?getSelection().getRangeAt(0).getBoundingClientRect():{left:100,bottom:100};openPop(lastRange.el,lastRange.q,scrollX+r.left,scrollY+r.bottom)};
+// click to comment
+const cm=$('cmode');let hov=null;
+const setMode=on=>{document.body.classList.toggle('cmode',on);cm.setAttribute('aria-pressed',on);if(!on&&hov){hov.classList.remove('chov');hov=null}};
+cm.onclick=()=>setMode(!document.body.classList.contains('cmode'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMode(false);closePop()}});
+document.addEventListener('mouseover',e=>{if(hov)hov.classList.remove('chov');hov=null;if(!document.body.classList.contains('cmode'))return;const t=tgt(e);const el=t&&t.closest('#secs section.sec *');if(el&&!el.closest('.mv')){hov=el;el.classList.add('chov')}});
+document.addEventListener('click',e=>{if(!document.body.classList.contains('cmode'))return;const t=tgt(e);const el=t&&t.closest('#secs section.sec *');if(!el||el.closest('.mv,.cbadge'))return;e.preventDefault();e.stopPropagation();el.classList.remove('chov');setMode(false);openPop(el,'',e.pageX,e.pageY)},true);
+// ---- panel + badges
+const panel=$('panel');$('copen').onclick=()=>panel.classList.toggle('open');$('pclose').onclick=()=>panel.classList.remove('open');
+const comments=()=>rows.filter(r=>r.type==='comment');
+const fmt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const jump=key=>{const el=elOf(key);if(!el)return;el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')};
+const draw=()=>{const cs=comments();$('copen').textContent='Comments ('+cs.length+')';
+ document.querySelectorAll('.cbadge').forEach(b=>b.remove());document.querySelectorAll('.hascm').forEach(e=>e.classList.remove('hascm'));
+ const bySec={};cs.forEach(c=>{const id=String(c.key).split('|')[0];(bySec[id]=bySec[id]||[]).push(c);const el=elOf(c.key);if(el)el.classList.add('hascm')});
+ for(const id in bySec){const h=document.querySelector('#'+CSS.escape(id)+' .sh h2');if(h){const b=document.createElement('button');b.type='button';b.className='cbadge';b.textContent='💬 '+bySec[id].length;b.setAttribute('aria-label',bySec[id].length+' comments on this section');b.onclick=()=>{panel.classList.add('open');const f=$('plist').querySelector('[data-sec="'+id+'"]');f&&f.scrollIntoView({block:'start'})};h.after(b)}}
+ const list=$('plist');list.innerHTML='';
+ if(!cs.length){list.innerHTML='<p class="why">No comments yet. Select text or use Click to comment.</p>';return}
+ const order=[...document.querySelectorAll('#secs > section.sec')].map(s=>s.id);
+ cs.slice().sort((a,b)=>order.indexOf(String(a.key).split('|')[0])-order.indexOf(String(b.key).split('|')[0])||String(a.t).localeCompare(String(b.t))).forEach(c=>{const id=String(c.key).split('|')[0];
+  const d=document.createElement('div');d.className='cm';d.dataset.sec=id;
+  d.innerHTML=`<div class="meta"><b>${esc(unq(c.name))}</b><span>${esc(fmt(c.t))}</span></div><div class="where">${esc(titleOf(id))}</div>${c.quote?`<div class="q">“${esc(unq(c.quote)).slice(0,300)}”</div>`:''}<p>${esc(unq(c.text))}</p><a href="#" data-k="${esc(c.key)}">Show on page</a>`;
+  d.querySelector('a').onclick=e=>{e.preventDefault();jump(c.key)};list.appendChild(d)})};
+// ---- shared notes + order
+const apply=()=>{let o=null;const notes={};for(const r of rows){if(r.type==='order'){try{o=JSON.parse(unq(r.extra))}catch(e){}}if(r.type==='note'){try{notes[r.key]=JSON.parse(unq(r.extra))}catch(e){}}}
+ if(o&&window.WF&&WF.valid(o)){lastOrder=o.join();WF.setOrder(o)}
+ for(const k in notes){if(pendingNotes[k])continue;const cur=WF.getN()[k]||{};if((cur.o||'')!==(notes[k].o||'')||(cur.c||'')!==(notes[k].c||''))WF.setNote(k,notes[k])}};
+let ready=false;
+RT.order=o=>{if(!RT.on||!ready)return;const j=o.join();if(j===lastOrder)return;lastOrder=j;post({type:'order',key:'order',name:nameEl.value.trim(),extra:JSON.stringify(o)}).catch(()=>{})};
+RT.note=(k,v)=>{if(!RT.on)return;pendingNotes[k]=1;clearTimeout(noteTimers[k]);noteTimers[k]=setTimeout(()=>{post({type:'note',key:k,name:nameEl.value.trim(),extra:JSON.stringify({o:v.o||'',c:v.c||''})}).then(()=>{delete pendingNotes[k]},()=>{delete pendingNotes[k]})},900)};
+const load=async()=>{try{const r=await fetch(API+'?select=t,type,key,name,text,quote,extra&order=id.asc&limit=5000',{headers:H,cache:'no-store'});if(!r.ok)throw new Error('load '+r.status);rows=await r.json();if(!Array.isArray(rows))rows=[];apply();draw();conn.textContent='Connected: comments, names and notes are shared with everyone who opens this link.'}catch(e){conn.textContent='Could not load shared comments right now. Refresh to try again.'}ready=true};
+if(RT.on){conn.textContent='Loading shared comments…';load();setInterval(()=>{if(document.visibilityState==='visible'&&!pop.style.display.includes('block'))load()},20000)}
+else{rows=JSON.parse(localStorage.getItem('la-wf-local')||'[]');draw();ready=true}
+})();
 </script>
 </body>
 </html>
