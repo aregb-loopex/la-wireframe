@@ -99,6 +99,9 @@ button:disabled{opacity:.4;cursor:default}
 .pl .why{margin:6px 0 8px}
 .assets{border:1px dashed var(--dash);border-radius:8px;padding:10px 12px;background:var(--bg)}
 .assets h3{font-size:13px;margin:0 0 6px}.assets ul{margin:0;padding-left:18px;font-size:13px}
+@keyframes flash{from{background:color-mix(in srgb,var(--blue) 18%,transparent)}to{background:transparent}}
+.moved{animation:flash 1.2s ease-out}
+html{scroll-behavior:auto!important}
 </style>
 <script async src="https://hypothes.is/embed.js"></script>
 </head>
@@ -197,7 +200,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ST=[['todo','Not started'],['missing','Waiting on assets'],['review','Ready for review'],['approved','Approved']];
 const secsEl=document.getElementById('secs');
 secsEl.innerHTML=S.map(s=>`<section class="sec" id="${s.id}" data-id="${s.id}">
- <div class="sh"><span class="num"></span><h2>${s.t}</h2><span class="mv" data-hypothesis-trigger><button type="button" data-up="${s.id}" aria-label="Move ${s.t} up">↑ Move up</button><button type="button" data-down="${s.id}" aria-label="Move ${s.t} down">↓ Move down</button></span></div>
+ <div class="sh"><span class="num"></span><h2>${s.t}</h2><span class="mv"><button type="button" data-up="${s.id}" aria-label="Move ${s.t} up">↑ Move up</button><button type="button" data-down="${s.id}" aria-label="Move ${s.t} down">↓ Move down</button></span></div>
  <p class="why">${s.why}</p>
  <div class="canvas">${s.html()}</div></section>`).join('');
 const DEF=S.map(s=>s.id);
@@ -211,10 +214,11 @@ const render=()=>{order.forEach((id,i)=>{const el=document.getElementById(id);se
  try{localStorage.setItem('la-wf-order',JSON.stringify(order))}catch(e){}
  const isDef=order.join()===DEF.join();history.replaceState(null,'',isDef?location.pathname:'#order='+order.join(','));
  document.getElementById('reset').disabled=isDef};
-const move=(id,d)=>{const i=order.indexOf(id),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render()};
+const move=(id,d,fromPlan)=>{const i=order.indexOf(id),j=i+d;if(j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];render();const el=fromPlan?plan.querySelector(`[data-id="${id}"]`):document.getElementById(id);el.scrollIntoView({block:'start'});el.classList.remove('moved');void el.offsetWidth;el.classList.add('moved')};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.up){move(b.dataset.up,-1)}
- if(b.dataset.down)move(b.dataset.down,1);
+ const fp=!!b.closest('#plan');
+ if(b.dataset.up)move(b.dataset.up,-1,fp);
+ if(b.dataset.down)move(b.dataset.down,1,fp);
  if(b.id==='reset'){order=DEF.slice();render()}
  if(b.id==='share'){navigator.clipboard.writeText(location.href).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link with this order',2000)},()=>{b.textContent='Copy the address bar link'})}});
 let dragId=null;
